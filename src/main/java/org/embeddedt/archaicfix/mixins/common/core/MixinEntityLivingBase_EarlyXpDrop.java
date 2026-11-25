@@ -30,7 +30,7 @@ public abstract class MixinEntityLivingBase_EarlyXpDrop extends Entity {
         super(worldIn);
     }
 
-    private int arch$droppedXp = 0;
+    private boolean arch$xpDropped = false;
 
     /**
      * @author embeddedt
@@ -41,9 +41,8 @@ public abstract class MixinEntityLivingBase_EarlyXpDrop extends Entity {
         if (this.deathTime == 0) {
             if (!this.worldObj.isRemote && (this.recentlyHit > 0 || this.isPlayer()) && this.func_146066_aG() && this.worldObj.getGameRules().getGameRuleBooleanValue("doMobLoot"))
             {
+                arch$xpDropped = true;
                 int i = this.getExperiencePoints(this.attackingPlayer);
-
-                arch$droppedXp = i;
 
                 while (i > 0)
                 {
@@ -51,8 +50,6 @@ public abstract class MixinEntityLivingBase_EarlyXpDrop extends Entity {
                     i -= j;
                     this.worldObj.spawnEntityInWorld(new EntityXPOrb(this.worldObj, this.posX, this.posY, this.posZ, j));
                 }
-            } else {
-                arch$droppedXp = 0;
             }
         }
     }
@@ -63,6 +60,6 @@ public abstract class MixinEntityLivingBase_EarlyXpDrop extends Entity {
      */
     @ModifyExpressionValue(method = "onDeathUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityLivingBase;getExperiencePoints(Lnet/minecraft/entity/player/EntityPlayer;)I"))
     private int skipXpDrop(int original) {
-        return original - arch$droppedXp;
+        return arch$xpDropped ? 0 : original;
     }
 }
